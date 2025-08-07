@@ -7,29 +7,29 @@ import { Cell } from "db://assets/scripts/game/domain/blast/Cell";
 
 export class GridFactory implements IGridFactory {
 
-    private readonly pieceFactory: PieceFactory;
+	private readonly pieceFactory: PieceFactory;
 
-    constructor(tileFactory: PieceFactory) {
+	constructor(tileFactory: PieceFactory) {
 
-        this.pieceFactory = tileFactory;
-    }
+		this.pieceFactory = tileFactory;
+	}
 
-    public create(config: ILevelConfig, random: IRng): IGrid {
+	public create(config: ILevelConfig, random: IRng): IGrid {
 
-        const height = config.blast.gridSize.y;
-        const width = config.blast.gridSize.x;
-        const cells: ICell[] = [];
+		const height = config.blast.gridSize.y;
+		const width = config.blast.gridSize.x;
+		const cells: ICell[] = [];
 
-        for (let y = 0; y < height; y++) {
+		for (let y = 0; y < height; y++) {
 
-            for (let x = 0; x < width; x++) {
+			for (let x = 0; x < width; x++) {
 
-                const tileConfig = random.next();
-                const piece = this.pieceFactory.create(tileConfig);
-                cells[y * width + x] = new Cell(x, y, piece);
-            }
-        }
+				const tileConfig = random.next();
+				const piece = this.pieceFactory.create(tileConfig);
+				cells[y * width + x] = new Cell(x, y, piece);
+			}
+		}
 
-        return new Grid(width, height, cells);
-    }
+		return new Grid(width, height, cells);
+	}
 }

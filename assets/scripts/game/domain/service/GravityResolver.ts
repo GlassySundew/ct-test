@@ -45,8 +45,6 @@ export class GravityResolver implements IGravityResolver {
 			}
 		}
 
-		log(moves);
-
 		return moves;
 	}
 }

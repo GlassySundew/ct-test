@@ -10,6 +10,10 @@
 				},
 				{
 					"typeStr": "3",
+					"name": "requiredTurns"
+				},
+				{
+					"typeStr": "3",
 					"name": "randomSeed"
 				},
 				{
@@ -48,7 +52,8 @@
 							"x": 9,
 							"y": 9
 						}
-					}
+					},
+					"requiredTurns": 20
 				}
 			],
 			"separators": [],

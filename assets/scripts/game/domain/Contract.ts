@@ -81,6 +81,6 @@ export interface IEffectsPort {
 	initGrid(width: number, height: number, cells: ReadonlyArray<ICell>): Promise<void>;
 	clear(cells: ReadonlyArray<ICell>): Promise<void>;
 	dropGravity(moves: ReadonlyArray<DropMove>): Promise<void>;
-	// refill(cells: ReadonlyArray<SpawnMove>): Promise<void>;
+	refill(moves: ReadonlyArray<SpawnMove>, cells: ReadonlyArray<ICell>): Promise<void>;
 	// score(points: number): Promise<void>;
 }

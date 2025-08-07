@@ -27,15 +27,17 @@ export class RefillService implements IRefillService {
 
 				cell.piece = { id: idFactory.newId(), type: rng.next() };
 
-				if (!additivesCount[y])
-					additivesCount[y] = 0;
+				if (!additivesCount[x])
+					additivesCount[x] = 0;
 
 				result.push({
 					id: cell.piece.id,
 					fromX: x,
-					fromY: additivesCount[y] + grid.height,
+					fromY: additivesCount[x] + grid.height,
 					toY: y
 				});
+
+				additivesCount[x]++;
 			}
 		}
 

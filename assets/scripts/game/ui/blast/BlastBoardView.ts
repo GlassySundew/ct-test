@@ -42,20 +42,27 @@ export class BlastBoardView extends Component implements IEffectsPort {
 	private height = 0;
 	private cells: CellNode[] = [];
 
-	// public async refill(spnMove: ReadonlyArray<SpawnMove>): Promise<void> {
+	public async refill(
+		moves: ReadonlyArray<SpawnMove>,
+		cells: ReadonlyArray<ICell>
+	): Promise<void> {
 
-	// 	for (const move of spnMove) {
+		for (const move of moves) {
 
-	// 		const x = move.fromX;
-	// 		const y = move.toY;
+			const x = move.fromX;
+			const y = move.toY;
 
-	// 		const holder = new Node(`c_${x}_${y}`);
-	// 		holder.setPosition(this.cellToWorld(x, y));
-	// 		this.boardRoot.addChild(holder);
-	// 		this.cells[y * this.width + x] = { node: holder, piece: null };
-	// 		// this.setPiece(x, y, this.grid);
-	// 	}
-	// }
+			const holder = new Node(`c_${x}_${y}`);
+			holder.setPosition(this.cellToWorld(x, move.fromY));
+			this.boardRoot.addChild(holder);
+			this.cells[y * this.width + x] = { node: holder, piece: null };
+
+			this.setPiece(x, y, cells[y * this.width + x].piece);
+
+			const dest = this.cellToWorld(move.fromX, move.toY);
+			this.dropNode(holder, move.fromY - move.toY, dest);
+		}
+	}
 
 	public async initGrid(width: number, height: number, cells: ReadonlyArray<ICell>) {
 
@@ -98,13 +105,15 @@ export class BlastBoardView extends Component implements IEffectsPort {
 			const slot = this.cells[move.fromY * this.width + move.fromX];
 			const node = slot.node;
 
-			if (!node) continue;
+			if (!node)
+				continue;
 
 			const dest = this.cellToWorld(move.fromX, move.toY);
 
 			const promise = this.dropNode(node, move.fromY - move.toY, dest);
 			promises.push(promise);
 
+			this.cells[move.fromY * this.width + move.fromX].node = null;
 			this.cells[move.toY * this.width + move.fromX].node = node;
 		}
 
