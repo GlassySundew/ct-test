@@ -1,133 +1,199 @@
-import { _decorator, Component, instantiate, log, Node, Prefab, UITransform, Vec2, Vec3 } from 'cc';
-import { ICell, IPiece } from 'db://assets/scripts/game/domain/Contract';
+import { _decorator, Component, instantiate, log, Node, Prefab, tween, UITransform, Vec2, Vec3 } from 'cc';
+import { ICell, IEffectsPort, IPiece } from 'db://assets/scripts/game/domain/Contract';
+import { DropMove } from 'db://assets/scripts/game/domain/service/GravityResolver';
+import { SpawnMove } from 'db://assets/scripts/game/domain/service/RefillService';
 import { BlastGroupKeyId } from 'db://assets/scripts/shared/castledb/storage/sheets/Blast';
 
 const { ccclass, property, requireComponent } = _decorator;
 
-type CellNode = { node: Node; pieceNode?: Node | null; piece?: IPiece | null };
+type CellNode = { node: Node; piece?: IPiece | null };
 
 @ccclass("BlastBoardView")
-export class BlastBoardView extends Component {
+export class BlastBoardView extends Component implements IEffectsPort {
 
-    @property({ visible: true })
-    public readonly cellSize: Vec2 = new Vec2(200, 200);
+	private static readonly FALL_DURATION_OFFSET = 0.15;
+	private static readonly FALL_DURATION_MULT = 0.05;
 
-    @property({ visible: true })
-    public readonly cellSpacing: Vec2 = new Vec2(10, 10);
+	@property({ visible: true })
+	public readonly cellSize: Vec2 = new Vec2(200, 200);
 
-    @property(Node)
-    public boardRoot: Node;
+	@property({ visible: true })
+	public readonly cellSpacing: Vec2 = new Vec2(10, 10);
 
-    @property(Prefab)
-    private redPiece: Prefab;
+	@property(Node)
+	public boardRoot: Node;
 
-    @property(Prefab)
-    private pinkPiece: Prefab;
+	@property(Prefab)
+	private redPiece: Prefab;
 
-    @property(Prefab)
-    private bluePiece: Prefab;
+	@property(Prefab)
+	private pinkPiece: Prefab;
 
-    @property(Prefab)
-    private greenPiece: Prefab;
+	@property(Prefab)
+	private bluePiece: Prefab;
 
-    @property(Prefab)
-    private yellowPiece: Prefab;
+	@property(Prefab)
+	private greenPiece: Prefab;
 
-    private width = 0;
-    private height = 0;
-    private cells: CellNode[] = [];
+	@property(Prefab)
+	private yellowPiece: Prefab;
 
-    public async initGrid(width: number, height: number, cells: ReadonlyArray<ICell>) {
+	private width = 0;
+	private height = 0;
+	private cells: CellNode[] = [];
 
-        this.width = width; this.height = height;
-        this.boardRoot.removeAllChildren();
-        this.cells = new Array(width * height);
+	// public async refill(spnMove: ReadonlyArray<SpawnMove>): Promise<void> {
 
-        for (let y = 0; y < height; y++) {
+	// 	for (const move of spnMove) {
 
-            for (let x = 0; x < width; x++) {
+	// 		const x = move.fromX;
+	// 		const y = move.toY;
 
-                const holder = new Node(`c_${x}_${y}`);
-                holder.setPosition(this.cellToWorld(x, y));
-                this.boardRoot.addChild(holder);
-                this.cells[y * width + x] = { node: holder, pieceNode: null, piece: null };
-            }
-        }
+	// 		const holder = new Node(`c_${x}_${y}`);
+	// 		holder.setPosition(this.cellToWorld(x, y));
+	// 		this.boardRoot.addChild(holder);
+	// 		this.cells[y * this.width + x] = { node: holder, piece: null };
+	// 		// this.setPiece(x, y, this.grid);
+	// 	}
+	// }
 
-        for (const cell of cells)
-            this.setPiece(cell.x, cell.y, cell.piece);
+	public async initGrid(width: number, height: number, cells: ReadonlyArray<ICell>) {
 
-        await Promise.resolve();
-    }
+		this.width = width; this.height = height;
+		this.boardRoot.removeAllChildren();
+		this.cells = new Array(width * height);
 
-    public worldToGridPosition(x: number, y: number): Vec2 {
+		for (let y = 0; y < height; y++) {
 
-        const local = this.boardRoot
-            .getComponent(UITransform)
-            .convertToNodeSpaceAR(new Vec3(x, y, 0));
+			for (let x = 0; x < width; x++) {
 
-        return this.localToGridPosition(new Vec2(local.x, local.y));
-    }
+				const holder = new Node(`c_${x}_${y}`);
+				holder.setPosition(this.cellToWorld(x, y));
+				this.boardRoot.addChild(holder);
+				this.cells[y * this.width + x] = { node: holder, piece: null };
+			}
+		}
 
-    private setPiece(x: number, y: number, p: IPiece | null) {
+		for (const cell of cells)
+			this.setPiece(cell.x, cell.y, cell.piece);
+	}
 
-        const slot = this.cells[y * this.width + x];
+	public async clear(cells: ReadonlyArray<ICell>): Promise<void> {
 
-        if (!p)
-            return;
+		for (const cell of cells) {
 
-        const prefab = this.prefabForType(p.type.id);
-        const node = instantiate(prefab);
+			const id = cell.y * this.width + cell.x;
+			this.cells[id].node?.removeFromParent();
+			this.cells[id].node = null;
+			this.cells[id].piece = null;
+		}
+	}
 
-        slot.node.addChild(node);
-        slot.pieceNode = node;
-        slot.piece = p;
-    }
+	public async dropGravity(moves: readonly DropMove[]) {
 
-    private prefabForType(id: BlastGroupKeyId): Prefab {
+		const promises: Promise<void>[] = [];
 
-        switch (id) {
-            case BlastGroupKeyId.BLUE: return this.bluePiece;
-            case BlastGroupKeyId.GREEN: return this.greenPiece;
-            case BlastGroupKeyId.PINK: return this.pinkPiece;
-            case BlastGroupKeyId.RED: return this.redPiece;
-            case BlastGroupKeyId.YELLOW: return this.yellowPiece;
-            default: return this.yellowPiece;
-        }
-    }
+		for (const move of moves) {
 
-    private localToGridPosition(localPosition: Vec2): Vec2 {
+			const slot = this.cells[move.fromY * this.width + move.fromX];
+			const node = slot.node;
 
-        const cellSizeX = this.cellSize.x + this.cellSpacing.x;
-        const cellSizeY = this.cellSize.y + this.cellSpacing.y;
+			if (!node) continue;
 
-        const localOffsetX = 0.5 * cellSizeX * this.width;
-        const localOffsetY = 0.5 * cellSizeY * this.height;
+			const dest = this.cellToWorld(move.fromX, move.toY);
 
-        const originPositionX = localPosition.x + localOffsetX;
-        const originPositionY = localPosition.y + localOffsetY;
+			const promise = this.dropNode(node, move.fromY - move.toY, dest);
+			promises.push(promise);
 
-        const gridPositionX = Math.floor(originPositionX / cellSizeX);
-        const gridPositionY = Math.floor(originPositionY / cellSizeY);
+			this.cells[move.toY * this.width + move.fromX].node = node;
+		}
 
-        const gridPosition = new Vec2(gridPositionX, gridPositionY);
+		await Promise.all(promises);
+	}
 
-        log(`${localPosition.x} ${localPosition.y} ${gridPosition.x}, ${gridPosition.y}`);
+	public worldToGridPosition(x: number, y: number): Vec2 {
 
-        return gridPosition;
-    }
+		const local = this.boardRoot
+			.getComponent(UITransform)
+			.convertToNodeSpaceAR(new Vec3(x, y, 0));
 
-    private cellToWorld(x: number, y: number) {
+		return this.localToGridPosition(new Vec2(local.x, local.y));
+	}
 
-        const cellSizeX = this.cellSize.x + this.cellSpacing.x;
-        const cellSizeY = this.cellSize.y + this.cellSpacing.y;
+	public isCoordinateValid(vec: Vec2): Boolean {
 
-        const originPositionX = cellSizeX * (0.5 + x);
-        const originPositionY = cellSizeY * (0.5 + y);
+		return (vec.x >= 0 && vec.y >= 0 && vec.x < this.width && vec.y < this.height);
+	}
 
-        const localOffsetX = 0.5 * cellSizeX * this.width;
-        const localOffsetY = 0.5 * cellSizeY * this.height;
+	private dropNode(node: Node, dist: number, dest: Vec3) {
 
-        return new Vec3(originPositionX - localOffsetX, originPositionY - localOffsetY);
-    }
+		return new Promise<void>(res => {
+			tween(node)
+				.to(
+					BlastBoardView.FALL_DURATION_OFFSET + BlastBoardView.FALL_DURATION_MULT * dist,
+					{ position: dest },
+					{ easing: "quadIn" })
+				.call((e) => res())
+				.start();
+		});
+	}
+
+	private setPiece(x: number, y: number, p: IPiece | null) {
+
+		const slot = this.cells[y * this.width + x];
+
+		if (!p)
+			return;
+
+		let prefab = this.prefabForType(p.type.id);
+		const node = instantiate(prefab);
+
+		slot.node.addChild(node);
+		slot.piece = p;
+	}
+
+	private prefabForType(id: BlastGroupKeyId): Prefab {
+
+		switch (id) {
+			case BlastGroupKeyId.BLUE: return this.bluePiece;
+			case BlastGroupKeyId.GREEN: return this.greenPiece;
+			case BlastGroupKeyId.PINK: return this.pinkPiece;
+			case BlastGroupKeyId.RED: return this.redPiece;
+			case BlastGroupKeyId.YELLOW: return this.yellowPiece;
+			default: return this.yellowPiece;
+		}
+	}
+
+	private localToGridPosition(localPosition: Vec2): Vec2 {
+
+		const cellSizeX = this.cellSize.x + this.cellSpacing.x;
+		const cellSizeY = this.cellSize.y + this.cellSpacing.y;
+
+		const localOffsetX = 0.5 * cellSizeX * this.width;
+		const localOffsetY = 0.5 * cellSizeY * this.height;
+
+		const originPositionX = localPosition.x + localOffsetX;
+		const originPositionY = localPosition.y + localOffsetY;
+
+		const gridPositionX = Math.floor(originPositionX / cellSizeX);
+		const gridPositionY = Math.floor(originPositionY / cellSizeY);
+
+		const gridPosition = new Vec2(gridPositionX, gridPositionY);
+
+		return gridPosition;
+	}
+
+	private cellToWorld(x: number, y: number) {
+
+		const cellSizeX = this.cellSize.x + this.cellSpacing.x;
+		const cellSizeY = this.cellSize.y + this.cellSpacing.y;
+
+		const originPositionX = cellSizeX * (0.5 + x);
+		const originPositionY = cellSizeY * (0.5 + y);
+
+		const localOffsetX = 0.5 * cellSizeX * this.width;
+		const localOffsetY = 0.5 * cellSizeY * this.height;
+
+		return new Vec3(originPositionX - localOffsetX, originPositionY - localOffsetY);
+	}
 }

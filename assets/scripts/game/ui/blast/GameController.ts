@@ -5,9 +5,9 @@ import { BlastBoardView } from 'db://assets/scripts/game/ui/blast/BlastBoardView
 
 const { ccclass, property, requireComponent } = _decorator;
 
-@ccclass("BlastBoardController")
+@ccclass("GameController")
 @requireComponent(BlastBoardView)
-export class BlastBoardController extends Component {
+export class GameController extends Component {
 
     @property(BlastBoardView)
     private gridView: BlastBoardView;
@@ -37,7 +37,9 @@ export class BlastBoardController extends Component {
         const p = e.getUILocation();
         const vec = this.gridView.worldToGridPosition(p.x, p.y);
 
-        // call domain
-        // this.game.trySwap(prev.x, prev.y, x, y);
+        if (!this.gridView.isCoordinateValid(vec))
+            return;
+
+        this.game.tap(vec);
     }
 }
