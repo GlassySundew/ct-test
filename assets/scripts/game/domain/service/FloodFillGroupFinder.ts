@@ -36,6 +36,6 @@ export class FloodFillGroupFinder implements IGroupFindService {
 				}
 			}
 		}
-		return [...visited];
+		return Array.from(visited);
 	}
 }

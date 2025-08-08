@@ -76,11 +76,15 @@ export interface IGameState {
 	handleTap(cell: ICell): Promise<void> | void;
 }
 
-export interface IEffectsPort {
+export interface IViewPort {
 
 	initGrid(width: number, height: number, cells: ReadonlyArray<ICell>): Promise<void>;
 	clear(cells: ReadonlyArray<ICell>): Promise<void>;
 	dropGravity(moves: ReadonlyArray<DropMove>): Promise<void>;
 	refill(moves: ReadonlyArray<SpawnMove>, cells: ReadonlyArray<ICell>): Promise<void>;
-	// score(points: number): Promise<void>;
+
+	updateTurns(value: number): Promise<void>;
+	updateScore(value: number, target: number): Promise<void>;
+	showDefeat(): Promise<void>;
+	showVictory(): Promise<void>;
 }

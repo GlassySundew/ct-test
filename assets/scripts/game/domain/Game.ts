@@ -1,7 +1,16 @@
 import { Vec2 } from "cc";
-import { IEffectsPort, IGameState, IGravityResolver, IGrid, IGridFactory, IRefillService, IRng } from "db://assets/scripts/game/domain/Contract";
+import {
+	IViewPort,
+	IGameState,
+	IGravityResolver,
+	IGrid,
+	IGridFactory,
+	IRefillService,
+	IRng
+} from "db://assets/scripts/game/domain/Contract";
 import { GameContext } from "db://assets/scripts/game/domain/GameContext";
 import { ReadyState } from "db://assets/scripts/game/domain/gameState/ReadyState";
+import { GameProgress } from "db://assets/scripts/game/domain/service/GameProgress";
 import { GravityResolver } from "db://assets/scripts/game/domain/service/GravityResolver";
 import { GridFactory } from "db://assets/scripts/game/domain/service/GridFactory";
 import { SimpleIdFactory } from "db://assets/scripts/game/domain/service/IdService";
@@ -16,30 +25,27 @@ export class Game {
 
 	private ctx: GameContext;
 	private state: IGameState;
-	private randomService: IRng;
-	private gridFactory: IGridFactory;
-	private gravity: IGravityResolver;
-	private refill: IRefillService;
 
-	constructor(levelConfig: ILevelConfig, effects: IEffectsPort) {
+	constructor(levelConfig: ILevelConfig, view: IViewPort) {
 
 		const idFactory = new SimpleIdFactory();
 		const pieceFactory = new PieceFactory(idFactory);
-		this.gridFactory = new GridFactory(pieceFactory);
-		this.gravity = new GravityResolver();
-		this.randomService = new RandomService(levelConfig);
-		this.grid = this.gridFactory.create(levelConfig, this.randomService);
-		this.refill = new RefillService();
+		const gridFactory = new GridFactory(pieceFactory);
+		const gravity = new GravityResolver();
+		const randomService = new RandomService(levelConfig);
+		const refill = new RefillService();
+
+		this.grid = gridFactory.create(levelConfig, randomService);
 
 		this.ctx = new GameContext(
 			levelConfig,
 			this.grid,
-			effects,
-			this.randomService,
-			this.gravity,
-			this.refill,
+			view,
+			randomService,
+			gravity,
+			refill,
 			idFactory,
-			// onScored,
+			new GameProgress(0, levelConfig.rules.maxMoves, levelConfig.rules.targetScore),
 			this.setState.bind(this)
 		);
 

@@ -1,13 +1,12 @@
-import { _decorator, Component, input, Input, EventTouch, log } from 'cc';
+import { _decorator, Component, EventMouse, EventTouch, input, Input, log, Node } from 'cc';
 import { Bootstrap } from 'db://assets/scripts/game/Bootstrap';
 import { Game } from 'db://assets/scripts/game/domain/Game';
-import { BlastBoardView } from 'db://assets/scripts/game/ui/blast/BlastBoardView';
-import { StatsView } from 'db://assets/scripts/game/ui/stats/StatsView';
+import { BlastBoardView } from 'db://assets/scripts/game/view/blast/BlastBoardView';
+import { game, view } from 'cc';
 
 const { ccclass, property, requireComponent } = _decorator;
 
 @ccclass("GameController")
-// @requireComponent(StatsView)
 @requireComponent(BlastBoardView)
 export class GameController extends Component {
 
@@ -26,16 +25,21 @@ export class GameController extends Component {
 
 		const grid = this.game.grid;
 		await this.gridView.initGrid(grid.width, grid.height, grid.cells);
+	}
+
+	protected onEnable(): void {
 
 		input.on(Input.EventType.TOUCH_END, this.onTouchEnd, this);
+		input.on(Input.EventType.MOUSE_UP, this.onTouchEnd, this);
 	}
 
 	onDestroy() {
 
 		input.off(Input.EventType.TOUCH_END, this.onTouchEnd, this);
+		input.off(Input.EventType.MOUSE_UP, this.onTouchEnd, this);
 	}
 
-	private onTouchEnd(e: EventTouch) {
+	private onTouchEnd(e: EventTouch | EventMouse) {
 
 		const p = e.getUILocation();
 		const vec = this.gridView.worldToGridPosition(p.x, p.y);

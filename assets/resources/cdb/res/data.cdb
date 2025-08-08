@@ -10,11 +10,11 @@
 				},
 				{
 					"typeStr": "3",
-					"name": "requiredTurns"
+					"name": "randomSeed"
 				},
 				{
-					"typeStr": "3",
-					"name": "randomSeed"
+					"typeStr": "17",
+					"name": "rules"
 				},
 				{
 					"typeStr": "17",
@@ -53,11 +53,35 @@
 							"y": 9
 						}
 					},
-					"requiredTurns": 20
+					"rules": {
+						"maxMoves": 20,
+						"targetScore": 500
+					}
 				}
 			],
 			"separators": [],
 			"props": {}
+		},
+		{
+			"name": "gameLevels@rules",
+			"props": {
+				"hide": true,
+				"isProps": true
+			},
+			"separators": [],
+			"lines": [],
+			"columns": [
+				{
+					"typeStr": "3",
+					"name": "maxMoves",
+					"opt": true
+				},
+				{
+					"typeStr": "3",
+					"name": "targetScore",
+					"opt": true
+				}
+			]
 		},
 		{
 			"name": "blastGroups",

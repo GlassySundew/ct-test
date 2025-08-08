@@ -1,7 +1,9 @@
 import { _decorator, Component, Vec2 } from 'cc';
-import { IEffectsPort } from 'db://assets/scripts/game/domain/Contract';
+import { IViewPort } from 'db://assets/scripts/game/domain/Contract';
 import { Game } from 'db://assets/scripts/game/domain/Game';
-import { BlastBoardView } from 'db://assets/scripts/game/ui/blast/BlastBoardView';
+import { BlastBoardView } from 'db://assets/scripts/game/view/blast/BlastBoardView';
+import { StatsView } from 'db://assets/scripts/game/view/stats/StatsView';
+import { ViewFacade } from 'db://assets/scripts/game/view/ViewFacade';
 import { CdbAdapter } from 'db://assets/scripts/shared/castledb/CdbAdapter';
 import { CdbData } from 'db://assets/scripts/shared/castledb/CdbData';
 
@@ -10,27 +12,32 @@ const { ccclass, property } = _decorator;
 @ccclass("Bootstrap")
 export class Bootstrap extends Component {
 
-    @property(BlastBoardView)
-    public boardView: IEffectsPort;
+	@property(BlastBoardView)
+	private boardView: BlastBoardView;
 
-    public game: Game;
-    public ready: Promise<Game>;
+	@property(StatsView)
+	private hud: StatsView;
 
-    private cdbData: CdbData;
+	public game: Game;
+	public ready: Promise<Game>;
 
-    protected onLoad(): void {
+	private cdbData: CdbData;
 
-        this.ready = this.init();
-    }
+	protected onLoad(): void {
 
-    private async init(): Promise<Game> {
+		this.ready = this.init();
+	}
 
-        this.cdbData = await new CdbAdapter().init();
-        this.game = new Game(
-            this.cdbData.gameLevels.getById("one"),
-            this.boardView
-        );
+	private async init(): Promise<Game> {
 
-        return this.game;
-    }
+		this.cdbData = await new CdbAdapter().init();
+		const viewFacade = new ViewFacade(this.boardView, this.hud);
+
+		this.game = new Game(
+			this.cdbData.gameLevels.getById("one"),
+			viewFacade
+		);
+
+		return this.game;
+	}
 }

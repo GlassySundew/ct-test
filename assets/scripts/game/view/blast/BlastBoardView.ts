@@ -1,5 +1,5 @@
 import { _decorator, Component, instantiate, log, Node, Prefab, tween, UITransform, Vec2, Vec3 } from 'cc';
-import { ICell, IEffectsPort, IPiece } from 'db://assets/scripts/game/domain/Contract';
+import { ICell, IViewPort, IPiece } from 'db://assets/scripts/game/domain/Contract';
 import { DropMove } from 'db://assets/scripts/game/domain/service/GravityResolver';
 import { SpawnMove } from 'db://assets/scripts/game/domain/service/RefillService';
 import { BlastGroupKeyId } from 'db://assets/scripts/shared/castledb/storage/sheets/Blast';
@@ -9,7 +9,7 @@ const { ccclass, property, requireComponent } = _decorator;
 type CellNode = { node: Node; piece?: IPiece | null };
 
 @ccclass("BlastBoardView")
-export class BlastBoardView extends Component implements IEffectsPort {
+export class BlastBoardView extends Component {
 
 	private static readonly FALL_DURATION_OFFSET = 0.15;
 	private static readonly FALL_DURATION_MULT = 0.05;

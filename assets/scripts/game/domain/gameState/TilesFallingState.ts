@@ -12,14 +12,14 @@ export class TilesFallingState implements IGameState {
 	async enter(): Promise<void> {
 
 		const moves = this.ctx.gravity.applyGravity(this.ctx.grid);
-		const gravityBeforePromise = this.ctx.effects.dropGravity(moves);
+		const gravityBeforePromise = this.ctx.view.dropGravity(moves);
 
 		const spawnMoves = this.ctx.refill.refill(this.ctx.grid, this.ctx.rng, this.ctx.idFactory);
 
 		log(moves);
 		log(spawnMoves);
 
-		await this.ctx.effects.refill(spawnMoves, this.ctx.grid.cells);
+		await this.ctx.view.refill(spawnMoves, this.ctx.grid.cells);
 		await gravityBeforePromise;
 
 		this.ctx.setState(new ReadyState(this.ctx));
