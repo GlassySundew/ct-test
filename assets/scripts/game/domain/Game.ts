@@ -14,7 +14,7 @@ import { GameProgress } from "db://assets/scripts/game/domain/service/GameProgre
 import { GravityResolver } from "db://assets/scripts/game/domain/service/GravityResolver";
 import { GridFactory } from "db://assets/scripts/game/domain/service/GridFactory";
 import { SimpleIdFactory } from "db://assets/scripts/game/domain/service/IdService";
-import { PieceFactory } from "db://assets/scripts/game/domain/service/PieceFactory";
+import { TileFactory } from "db://assets/scripts/game/domain/service/TileFactory";
 import { RandomService } from "db://assets/scripts/game/domain/service/RandomService";
 import { RefillService } from "db://assets/scripts/game/domain/service/RefillService";
 import { ILevelConfig } from "db://assets/scripts/shared/castledb/storage/sheets/Levels";
@@ -29,8 +29,8 @@ export class Game {
 	constructor(levelConfig: ILevelConfig, view: IViewPort) {
 
 		const idFactory = new SimpleIdFactory();
-		const pieceFactory = new PieceFactory(idFactory);
-		const gridFactory = new GridFactory(pieceFactory);
+		const tileFactory = new TileFactory(idFactory);
+		const gridFactory = new GridFactory(tileFactory);
 		const gravity = new GravityResolver();
 		const randomService = new RandomService(levelConfig);
 		const refill = new RefillService();

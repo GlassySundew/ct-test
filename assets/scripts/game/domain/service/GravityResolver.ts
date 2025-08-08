@@ -1,4 +1,3 @@
-import { log } from "cc";
 import { IGravityResolver, IGrid } from "db://assets/scripts/game/domain/Contract";
 
 
@@ -24,7 +23,7 @@ export class GravityResolver implements IGravityResolver {
 
 				const fromCell = grid.getCell(x, readY);
 
-				if (!fromCell.piece)
+				if (!fromCell.tile)
 					continue;
 
 				if (readY !== writeY) {
@@ -32,14 +31,14 @@ export class GravityResolver implements IGravityResolver {
 					const toCell = grid.getCell(x, writeY);
 
 					moves.push({
-						id: fromCell.piece.id,
+						id: fromCell.tile.id,
 						fromX: x,
 						fromY: readY,
 						toY: writeY,
 					});
 
-					toCell.piece = fromCell.piece;
-					fromCell.piece = null;
+					toCell.tile = fromCell.tile;
+					fromCell.tile = null;
 				}
 				writeY++;
 			}

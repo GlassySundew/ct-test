@@ -1,17 +1,16 @@
-import { Grid } from "db://assets/scripts/game/domain/Grid";
-import { RandomService } from "db://assets/scripts/game/domain/service/RandomService";
-import { PieceFactory } from "db://assets/scripts/game/domain/service/PieceFactory";
-import { ILevelConfig } from "db://assets/scripts/shared/castledb/storage/sheets/Levels";
 import { ICell, IGrid, IGridFactory, IRng } from "db://assets/scripts/game/domain/Contract";
+import { Grid } from "db://assets/scripts/game/domain/Grid";
 import { Cell } from "db://assets/scripts/game/domain/blast/Cell";
+import { TileFactory } from "db://assets/scripts/game/domain/service/TileFactory";
+import { ILevelConfig } from "db://assets/scripts/shared/castledb/storage/sheets/Levels";
 
 export class GridFactory implements IGridFactory {
 
-	private readonly pieceFactory: PieceFactory;
+	private readonly tileFactory: TileFactory;
 
-	constructor(tileFactory: PieceFactory) {
+	constructor(tileFactory: TileFactory) {
 
-		this.pieceFactory = tileFactory;
+		this.tileFactory = tileFactory;
 	}
 
 	public create(config: ILevelConfig, random: IRng): IGrid {
@@ -25,8 +24,8 @@ export class GridFactory implements IGridFactory {
 			for (let x = 0; x < width; x++) {
 
 				const tileConfig = random.next();
-				const piece = this.pieceFactory.create(tileConfig);
-				cells[y * width + x] = new Cell(x, y, piece);
+				const tile = this.tileFactory.create(tileConfig);
+				cells[y * width + x] = new Cell(x, y, tile);
 			}
 		}
 

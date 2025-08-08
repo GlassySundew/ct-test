@@ -27,7 +27,7 @@ export class ReadyState implements IGameState {
 
 		if (cluster.length < 2) return;
 
-		cluster.forEach(c => c.piece = null);
+		cluster.forEach(c => c.tile = null);
 
 		this.ctx.progress.addScore(cluster.length * ReadyState.PTS_PER_TILE);
 		this.ctx.progress.consumeTurn();

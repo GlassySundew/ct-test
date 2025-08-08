@@ -3,7 +3,7 @@ import { SpawnMove } from "db://assets/scripts/game/domain/service/RefillService
 import { BlastGroupConfig } from "db://assets/scripts/shared/castledb/storage/sheets/Blast";
 import { ILevelConfig } from "db://assets/scripts/shared/castledb/storage/sheets/Levels";
 
-export interface IPiece {
+export interface ITile {
 
 	readonly id: string;
 	readonly type: BlastGroupConfig;
@@ -13,7 +13,7 @@ export interface ICell {
 
 	readonly x: number;
 	readonly y: number;
-	piece: IPiece | null;
+	tile: ITile | null;
 }
 
 export interface IGrid {

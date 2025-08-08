@@ -22,16 +22,16 @@ export class RefillService implements IRefillService {
 
 				const cell = grid.getCell(x, y);
 
-				if (cell.piece)
+				if (cell.tile)
 					continue;
 
-				cell.piece = { id: idFactory.newId(), type: rng.next() };
+				cell.tile = { id: idFactory.newId(), type: rng.next() };
 
 				if (!additivesCount[x])
 					additivesCount[x] = 0;
 
 				result.push({
-					id: cell.piece.id,
+					id: cell.tile.id,
 					fromX: x,
 					fromY: additivesCount[x] + grid.height,
 					toY: y

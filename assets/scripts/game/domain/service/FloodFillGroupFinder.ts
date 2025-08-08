@@ -7,7 +7,7 @@ export class FloodFillGroupFinder implements IGroupFindService {
 
 	find(grid: IGrid, start: ICell): ICell[] {
 
-		const target = start.piece?.type;
+		const target = start.tile?.type;
 
 		if (target === undefined) return [];
 
@@ -30,7 +30,7 @@ export class FloodFillGroupFinder implements IGroupFindService {
 				if (visited.has(n))
 					continue;
 
-				if (n.piece && n.piece.type === target) {
+				if (n.tile && n.tile.type === target) {
 					visited.add(n);
 					queue.push(n);
 				}

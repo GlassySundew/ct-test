@@ -1,12 +1,12 @@
 import { _decorator, Component, instantiate, log, Node, Prefab, tween, UITransform, Vec2, Vec3 } from 'cc';
-import { ICell, IViewPort, IPiece } from 'db://assets/scripts/game/domain/Contract';
+import { ICell, IViewPort, ITile } from 'db://assets/scripts/game/domain/Contract';
 import { DropMove } from 'db://assets/scripts/game/domain/service/GravityResolver';
 import { SpawnMove } from 'db://assets/scripts/game/domain/service/RefillService';
 import { BlastGroupKeyId } from 'db://assets/scripts/shared/castledb/storage/sheets/Blast';
 
 const { ccclass, property, requireComponent } = _decorator;
 
-type CellNode = { node: Node; piece?: IPiece | null };
+type CellNode = { node: Node; tile?: ITile | null };
 
 @ccclass("BlastBoardView")
 export class BlastBoardView extends Component {
@@ -24,19 +24,19 @@ export class BlastBoardView extends Component {
 	public boardRoot: Node;
 
 	@property(Prefab)
-	private redPiece: Prefab;
+	private redTile: Prefab;
 
 	@property(Prefab)
-	private pinkPiece: Prefab;
+	private pinkTile: Prefab;
 
 	@property(Prefab)
-	private bluePiece: Prefab;
+	private blueTile: Prefab;
 
 	@property(Prefab)
-	private greenPiece: Prefab;
+	private greenTile: Prefab;
 
 	@property(Prefab)
-	private yellowPiece: Prefab;
+	private yellowTile: Prefab;
 
 	private width = 0;
 	private height = 0;
@@ -55,9 +55,9 @@ export class BlastBoardView extends Component {
 			const holder = new Node(`c_${x}_${y}`);
 			holder.setPosition(this.cellToWorld(x, move.fromY));
 			this.boardRoot.addChild(holder);
-			this.cells[y * this.width + x] = { node: holder, piece: null };
+			this.cells[y * this.width + x] = { node: holder, tile: null };
 
-			this.setPiece(x, y, cells[y * this.width + x].piece);
+			this.setTile(x, y, cells[y * this.width + x].tile);
 
 			const dest = this.cellToWorld(move.fromX, move.toY);
 			this.dropNode(holder, move.fromY - move.toY, dest);
@@ -77,12 +77,12 @@ export class BlastBoardView extends Component {
 				const holder = new Node(`c_${x}_${y}`);
 				holder.setPosition(this.cellToWorld(x, y));
 				this.boardRoot.addChild(holder);
-				this.cells[y * this.width + x] = { node: holder, piece: null };
+				this.cells[y * this.width + x] = { node: holder, tile: null };
 			}
 		}
 
 		for (const cell of cells)
-			this.setPiece(cell.x, cell.y, cell.piece);
+			this.setTile(cell.x, cell.y, cell.tile);
 	}
 
 	public async clear(cells: ReadonlyArray<ICell>): Promise<void> {
@@ -92,7 +92,7 @@ export class BlastBoardView extends Component {
 			const id = cell.y * this.width + cell.x;
 			this.cells[id].node?.removeFromParent();
 			this.cells[id].node = null;
-			this.cells[id].piece = null;
+			this.cells[id].tile = null;
 		}
 	}
 
@@ -147,7 +147,7 @@ export class BlastBoardView extends Component {
 		});
 	}
 
-	private setPiece(x: number, y: number, p: IPiece | null) {
+	private setTile(x: number, y: number, p: ITile | null) {
 
 		const slot = this.cells[y * this.width + x];
 
@@ -158,18 +158,18 @@ export class BlastBoardView extends Component {
 		const node = instantiate(prefab);
 
 		slot.node.addChild(node);
-		slot.piece = p;
+		slot.tile = p;
 	}
 
 	private prefabForType(id: BlastGroupKeyId): Prefab {
 
 		switch (id) {
-			case BlastGroupKeyId.BLUE: return this.bluePiece;
-			case BlastGroupKeyId.GREEN: return this.greenPiece;
-			case BlastGroupKeyId.PINK: return this.pinkPiece;
-			case BlastGroupKeyId.RED: return this.redPiece;
-			case BlastGroupKeyId.YELLOW: return this.yellowPiece;
-			default: return this.yellowPiece;
+			case BlastGroupKeyId.BLUE: return this.blueTile;
+			case BlastGroupKeyId.GREEN: return this.greenTile;
+			case BlastGroupKeyId.PINK: return this.pinkTile;
+			case BlastGroupKeyId.RED: return this.redTile;
+			case BlastGroupKeyId.YELLOW: return this.yellowTile;
+			default: return this.yellowTile;
 		}
 	}
 
